@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+ <mapper namespace="com.boot.react_board.dao.BoardMapper">  <!-- namespace="패키지명.인터페이스" -->
+
+	<!-- 게시글 목록 -->
+	<select id="boardList" resultType="com.boot.react_board.dto.BoardDTO">
+		SELECT *
+		  FROM mvc_board_tbl
+		 WHERE b_show = 'Y'		<!-- 삭제시 N으로 upate -->
+		 ORDER BY b_num DESC
+		 <!-- WHERE rn BETWEEN #{start} AND #{end} -->
+	</select>
+	
+	<!-- 게시글 작성 처리 -->
+	<insert id="insertBoard" parameterType="com.boot.react_board.dto.BoardDTO">
+		INSERT INTO mvc_board_tbl(b_num, b_title, b_content, b_writer, b_password, b_readCnt, b_regDate, b_comment_count)
+		VALUES((SELECT NVL(MAX(b_num)+1, 1) FROM mvc_board_tbl), #{b_title}, #{b_content}, #{b_writer}, #{b_password}, 0, sysdate, 0)
+	</insert> 
+	
+	<!-- 게시글 상세 화면 처리 : 파라미터 일치 -->
+	<select id="findByNum" parameterType="int" resultType="com.boot.react_board.dto.BoardDTO">
+		SELECT * FROM mvc_board_tbl WHERE b_num = #{b_num}
+	</select>
+	
+	<!-- 게시글 수정 처리 -->
+	<update id="updateBoard" parameterType="com.boot.react_board.dto.BoardDTO">
+		UPDATE mvc_board_tbl
+		   SET b_password = #{b_password}
+			 , b_title = #{b_title}
+			 , b_content = #{b_content}
+			 , b_writer = #{b_writer}
+		 WHERE b_num = #{b_num}
+	</update>
+	
+	<!-- 게시글 삭제 처리 : 파라미터 일치 -->
+	<update id="deleteBoard" parameterType="int">
+		UPDATE mvc_board_tbl SET b_show ='N' WHERE b_num = #{b_num}
+	</update>
+	
+	<!-- <delete id="deleteBoard" parameterType="int">
+		DELETE mvc_board_tbl
+		 WHERE b_num = #{b_num}
+	</delete> -->
+	
+ </mapper>

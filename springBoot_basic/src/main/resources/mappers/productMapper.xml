@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+     PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+     
+<mapper namespace="com.boot.springBoot_basic.dao.ProductDAO">
+	<!-- 상품 목록 -->
+	<select id="productList" resultType="com.boot.springBoot_basic.dto.ProductDTO">
+		SELECT * FROM mvc_product_tbl
+		 ORDER BY id ASC
+	</select>
+	
+	<!-- 등록 처리 -->
+	<insert id="insertProduct" parameterType="com.boot.springBoot_basic.dto.ProductDTO">
+		INSERT INTO mvc_product_tbl(id, name, brand, madein, price)
+ 		VALUES((SELECT NVL(MAX(id) + 1, 1) FROM mvc_product_tbl), #{name}, #{brand}, #{madein}, #{price}) 
+	</insert>
+	
+	<!-- 상세 화면 -->
+	<select id="findById" parameterType="int" resultType="com.boot.springBoot_basic.dto.ProductDTO">
+		SELECT *
+		  FROM mvc_product_tbl
+		 WHERE id = #{id}
+	</select>
+	
+	<!-- 수정 처리 -->
+	<update id="updateProduct" parameterType="com.boot.springBoot_basic.dto.ProductDTO">
+		UPDATE mvc_product_tbl
+		   SET name = #{name}
+		     , brand = #{brand}
+		     , madein = #{madein}
+		     , price = #{price}
+		 WHERE id = #{id}
+	</update>
+	
+	<!-- 삭제 처리 -->
+	<delete id="deleteProduct" parameterType="int">
+		DELETE FROM mvc_product_tbl
+		 WHERE id = #{id}
+	</delete>
+
+</mapper>
